@@ -10,7 +10,7 @@ Follow the Nephio installation guide for GCE at https://docs.nephio.org/docs/gui
 
 ```
 rm -rf catalog
-git clone https://github.com/PrimalPimmy/catalog
+git clone https://github.com/5gsec/catalog
 ```
 
 ### 3. Deploy regional cluster
