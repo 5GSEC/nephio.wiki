@@ -129,3 +129,19 @@ vault write auth/jwt/role/dev \
 ```
 
 
+
+## 11. Setting up the modified nephio-operator
+```
+git clone https://github.com/5GSEC/nephio
+cd nephio && git checkout spire
+cd operators/nephio-controller-manager/
+make docker-build-local
+kind load docker-image nephio/nephio-operator:ubuntu --name kind
+```
+
+### Then open catalog folder in a new terminal (make sure it is in branch spire) and
+```
+cd catalog/nephio/core/nephio-operator/app/controller/
+kubectl delete -f deployment-controller.yaml
+kubectl apply -f deployment-controller.yaml
+```
