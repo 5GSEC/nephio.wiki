@@ -30,7 +30,7 @@ export KUBECONFIG=$HOME/.kube/config:$HOME/.kube/regional-kubeconfig
 
 # Copy to /tmp/kubeconfigs
 mkdir -p /tmp/kubeconfigs
-cp $HOME/.kube/regional-kubeconfig /tmp/kubeconfigs/
+cp $HOME/.kube/regional-kubeconfig /tmp/kubeconfigs/regional
 ```
 
 ### 5. Deploy SPIRE server
