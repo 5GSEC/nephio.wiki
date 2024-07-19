@@ -145,3 +145,8 @@ cd catalog/nephio/core/nephio-operator/app/controller/
 kubectl delete -f deployment-controller.yaml
 kubectl apply -f deployment-controller.yaml
 ```
+
+## 12. Check the logs for the nephio-operator, for example:
+```
+kubectl logs -n nephio-system nephio-controller-7995d48474-kwn2s -c controller
+```
