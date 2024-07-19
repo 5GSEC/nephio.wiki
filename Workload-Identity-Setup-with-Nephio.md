@@ -135,6 +135,13 @@ vault write auth/jwt/role/dev \
 
 
 ## 11. Setting up the modified nephio-operator
+
+### Update the IP address of vault inside Nephio code (will be depricated once configmap is set)
+https://github.com/5GSEC/nephio/blob/265c79991dbca8f2934b6f0cfbcb8e52fac264ed/controllers/pkg/reconcilers/spire-bootstrap/reconciler.go#L129
+![image](https://github.com/user-attachments/assets/28e6bcc2-3f2a-4a2e-a813-994c2c1be103)
+
+
+Then do the following:
 ```
 git clone https://github.com/5GSEC/nephio
 cd nephio && git checkout spire
