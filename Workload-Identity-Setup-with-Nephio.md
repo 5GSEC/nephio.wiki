@@ -1,0 +1,130 @@
+Here's a simple tutorial for setting up Nephio with SPIRE:
+
+## Nephio and SPIRE Setup Tutorial
+
+### 1. Set up Nephio
+
+Follow the Nephio installation guide for GCE at https://docs.nephio.org/docs/guides/install-guides/
+
+### 2. Update catalog
+
+```
+rm -rf catalog
+git clone https://github.com/PrimalPimmy/catalog
+```
+
+### 3. Deploy regional cluster
+
+Follow instructions at https://docs.nephio.org/docs/guides/user-guides/exercise-1-free5gc/ to deploy the regional cluster only.
+
+Check cluster status:
+```
+kubectl get cl
+```
+
+### 4. Get regional cluster kubeconfig
+
+```
+kubectl get secret regional-kubeconfig -o jsonpath='{.data.value}' | base64 -d > $HOME/.kube/regional-kubeconfig
+export KUBECONFIG=$HOME/.kube/config:$HOME/.kube/regional-kubeconfig
+
+# Copy to /tmp/kubeconfigs
+mkdir -p /tmp/kubeconfigs
+cp $HOME/.kube/regional-kubeconfig /tmp/kubeconfigs/
+```
+
+### 5. Deploy SPIRE server
+
+```
+kubectl create secret generic -n spire kubeconfigs --from-file /tmp/kubeconfigs
+cd catalog/nephio/optional
+kpt live init spire
+kpt live apply spire
+```
+
+### 6. Deploy SPIRE agent
+
+```
+cd spire-agent
+# Edit spire-agent configmap:
+# - Update IP and port of spire-server
+# - Change cluster name to "kind"
+kubectl apply -f spire-agent.yaml -f spiffe-csi.yaml
+```
+
+Verify agent and CSI driver deployment.
+
+### 7. Register workloads
+
+Register node:
+```
+kubectl exec -it -nspire statefulset/spire-server -- \
+  /opt/spire/bin/spire-server entry create \
+    -node \
+    -spiffeID spiffe://example.org/node \
+    -selector k8s_psat:cluster:kind
+```
+
+Register nephio-operator:
+```
+kubectl exec -it -nspire statefulset/spire-server -- \
+  /opt/spire/bin/spire-server entry create \
+    -parentID spiffe://example.org/node \
+    -spiffeID spiffe://example.org/nephio \
+    -selector k8s:ns:nephio-system
+```
+
+Your Nephio environment with SPIRE should now be set up and ready to use.
+
+Here are the additional steps formatted in Markdown to continue the tutorial:
+
+## 8. Port forwarding and cloning repository
+
+In a new terminal window, set up port forwarding:
+```bash
+kubectl port-forward -n spire svc/spire-oidc 8888:8888 &
+```
+
+Clone the Workload-Identity-in-K8s repository:
+```bash
+git clone https://github.com/PrimalPimmy/Workload-Identity-in-K8s
+cd Workload-Identity-in-K8s/vault-oidc
+```
+
+## 9. Configure Vault
+
+Follow Part 3 of the tutorial at: https://spiffe.io/docs/latest/keyless/vault/readme/
+
+Make the following changes:
+
+Configure the JWT authentication method:
+```bash
+vault write auth/jwt/config oidc_discovery_url=http://localhost:8888 default_role="dev"
+```
+
+Update the policy in `vault/vault-policy.hcl`:
+```hcl
+path "secret/my-super-secret" {
+  capabilities = ["create", "read"]
+}
+```
+
+## 10. Write policy and configure role
+
+Write the policy:
+```bash
+vault policy write my-dev-policy ./vault/vault-policy.hcl
+```
+
+Configure the role:
+```bash
+vault write auth/jwt/role/dev \
+    role_type=jwt \
+    user_claim=sub \
+    bound_audiences=TESTING \
+    bound_subject=spiffe://example.org/nephio \
+    default token_ttl=24h \
+    token_policies=my-dev-policy
+```
+
+
