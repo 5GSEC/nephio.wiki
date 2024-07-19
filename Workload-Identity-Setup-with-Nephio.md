@@ -44,11 +44,11 @@ kpt live apply spire
 
 ### 6. Deploy SPIRE agent
 
-```
-cd spire-agent
-# Edit spire-agent configmap:
-# - Update IP and port of spire-server
-# - Change cluster name to "kind"
+`cd spire-agent` and edit the server address and server port:
+
+https://github.com/5GSEC/catalog/blob/0561241f2cd7059791661b7e61f195b9085df712/nephio/optional/spire-agent/spire-agent.yaml#L52
+![image](https://github.com/user-attachments/assets/a9f475c5-bcb5-4d34-9ba1-c51e5b8b7e62)
+Here server address can be found with `kubectl get nodes -o wide` and copy the IP, and server port using `kubectl get svc -n spire` and copy the spire-server port (it should start with 30000)
 kubectl apply -f spire-agent.yaml -f spiffe-csi.yaml
 ```
 
