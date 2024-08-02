@@ -33,11 +33,18 @@ export KUBECONFIG=$HOME/.kube/config:$HOME/.kube/regional-kubeconfig
 ### 5. Deploy SPIRE server
 
 ```
+kubectl create ns spire
 kpt live init spire
 kpt live apply spire
 ```
 
 ### 6. Deploy SPIRE agent
+
+Modify the spire-agent configmap to use spire-server address and server port. To get this, do:
+```
+kubectl get svc -n spire spire-server
+```
+and get the external IP and port
 
 ```
 kubectl apply -f spire-agent.yaml -f spiffe-csi.yaml
@@ -83,6 +90,8 @@ cd Workload-Identity-in-K8s/vault-oidc
 ```
 
 ## 9. Configure Vault
+
+TODO: Add full vault steps
 
 Follow Part 3 of the tutorial at: https://spiffe.io/docs/latest/keyless/vault/readme/
 
