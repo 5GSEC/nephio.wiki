@@ -1,5 +1,6 @@
 Here’s the complete guide formatted in Markdown, combining all the steps:
 
+## NOTE: This guide assumes you have already completed setting up Workload Identity: https://github.com/5GSEC/nephio/wiki/Workload-Identity-Setup-with-Nephio
 ---
 
 
