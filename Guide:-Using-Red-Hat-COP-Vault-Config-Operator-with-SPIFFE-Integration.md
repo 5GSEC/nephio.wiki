@@ -38,7 +38,7 @@ helm install vault-config-operator vault-config-operator/vault-config-operator -
 ```yaml
 env:
   - name: "VAULT_ADDR"
-    value: "http://vault.vault.svc:8200"
+    value: "http://openbao.openbao.svc:8200"
 
 enableMonitoring: false
 enableCertManager: true
